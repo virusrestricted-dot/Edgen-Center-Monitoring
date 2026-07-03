@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<meta name="theme-color" content="#1E3A5F"/>
+<title>Microfinance Center Monitoring System</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{
+  --navy:#1E3A5F;--navy2:#2D5986;--teal:#0D7B76;--gold:#C9952A;
+  --danger:#C0392B;--sky:#EBF3FB;--light:#F7FAFE;--border:#B0C4DE;
+  --text:#1A2B3C;--muted:#6B7F93;--green:#1A7A5E;--orange:#D4681A;
+  --radius:8px;--shadow:0 2px 12px rgba(30,58,95,.10);
+}
+html{-webkit-text-size-adjust:100%}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#EDF2F7;color:var(--text);min-height:100vh;
+  -webkit-font-smoothing:antialiased;overflow-x:hidden}
+button,input,select{font-family:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+/* HEADER */
+header{background:linear-gradient(135deg,var(--navy) 0%,var(--navy2) 100%);color:#fff;
+  padding:10px max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left));
+  display:flex;align-items:center;justify-content:space-between;
+  min-height:64px;box-shadow:0 2px 8px rgba(0,0,0,.2);flex-wrap:wrap;gap:10px;
+  position:sticky;top:0;z-index:50}
+.logo{display:flex;align-items:center;gap:12px;min-width:0}
+.logo-icon{width:40px;height:40px;flex:none;background:var(--gold);border-radius:8px;
+  display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:900;color:var(--navy)}
+.logo h1{font-size:1.1rem;font-weight:700;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.logo p{font-size:.7rem;opacity:.75;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.header-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;row-gap:8px}
+.hbtn{border:none;border-radius:6px;padding:9px 15px;font-weight:700;font-size:.8rem;
+  cursor:pointer;display:flex;align-items:center;gap:6px;transition:filter .2s;white-space:nowrap;
+  min-height:38px}
+.hbtn:hover,.hbtn:active{filter:brightness(1.1)}
+.hbtn-green{background:#1A7A5E;color:#fff}
+.hbtn-outline{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.35)}
+.badge-file{font-size:.72rem;opacity:.75;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#file-input{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+
+/* MAIN */
+main{padding:20px clamp(12px,3vw,26px) 48px;max-width:1600px;margin:0 auto}
+
+/* KPI */
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:20px}
+.kpi-card{background:#fff;border-radius:var(--radius);padding:14px 16px;min-width:0;
+  box-shadow:var(--shadow);border-left:4px solid var(--navy);transition:transform .15s}
+.kpi-card:hover{transform:translateY(-2px)}
+.kpi-card.gold{border-left-color:var(--gold)}.kpi-card.teal{border-left-color:var(--teal)}
+.kpi-card.danger{border-left-color:var(--danger)}.kpi-card.green{border-left-color:var(--green)}
+.kpi-card.orange{border-left-color:var(--orange)}
+.kpi-label{font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700;margin-bottom:4px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kpi-value{font-size:clamp(1.15rem,3.4vw,1.4rem);font-weight:800;color:var(--navy);line-height:1.15;word-break:break-word}
+.kpi-sub{font-size:.68rem;color:var(--muted);margin-top:3px}
+
+/* TOOLBAR */
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;
+  background:#fff;border-radius:var(--radius);padding:12px 16px;
+  box-shadow:var(--shadow);margin-bottom:18px}
+.toolbar-field{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.toolbar input,.toolbar select{border:1px solid var(--border);border-radius:6px;
+  padding:9px 10px;font-size:.85rem;color:var(--text);background:var(--light);outline:none;transition:border-color .2s;
+  min-height:38px}
+.toolbar input:focus,.toolbar select:focus{border-color:var(--navy)}
+.toolbar input{flex:1;min-width:170px}
+.toolbar label{font-size:.78rem;color:var(--muted);font-weight:600;white-space:nowrap}
+.add-btn{background:var(--navy);color:#fff;border:none;border-radius:6px;
+  padding:9px 16px;font-weight:700;font-size:.82rem;cursor:pointer;min-height:38px;
+  display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;transition:filter .2s;margin-left:auto}
+.add-btn:hover,.add-btn:active{filter:brightness(1.15)}
+
+/* SECTION TITLE */
+.section-title{font-size:.95rem;font-weight:700;color:var(--navy);
+  margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.section-title::after{content:'';flex:1;height:1px;background:var(--border)}
+.section-title span{font-size:.76rem;font-weight:400;color:var(--muted)}
+
+/* TABLE */
+.scroll-hint{display:none;font-size:.72rem;color:var(--muted);text-align:center;padding:6px 0;font-weight:600}
+.table-wrap{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);overflow:auto;max-height:60vh;
+  -webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;font-size:.78rem;min-width:1300px}
+thead th{padding:9px 10px;text-align:center;font-weight:700;font-size:.72rem;
+  text-transform:uppercase;letter-spacing:.04em;white-space:nowrap;
+  border-right:1px solid rgba(255,255,255,.12);position:sticky;top:0;z-index:2;background:var(--navy);color:#fff}
+thead th:first-child{text-align:left;position:sticky;left:0;z-index:3;width:140px;min-width:140px;max-width:140px;
+  white-space:normal;word-break:break-word;line-height:1.3;vertical-align:middle;
+  box-shadow:2px 0 5px rgba(30,58,95,.25)}
+thead .group-hdr{background:var(--navy2);font-size:.66rem;letter-spacing:.08em;padding:5px 10px}
+thead .group-hdr:first-child{position:sticky;left:0;z-index:4;background:var(--navy)}
+tbody tr:nth-child(even){background:var(--sky)}
+tbody tr:hover{background:#D6E8F9}
+td{padding:8px 10px;text-align:center;border-right:1px solid #DCE9F5;border-bottom:1px solid #DCE9F5}
+td:first-child{text-align:left;font-weight:600;color:var(--navy);position:sticky;left:0;background:inherit;z-index:1;
+  width:140px;min-width:140px;max-width:140px;white-space:normal;word-break:break-word;line-height:1.25;
+  box-shadow:2px 0 5px rgba(30,58,95,.25)}
+tbody tr:nth-child(even) td:first-child{background:var(--sky)}
+tbody tr:hover td:first-child{background:#D6E8F9}
+.center-name{display:block;font-weight:700;color:var(--navy);font-size:.78rem;line-height:1.3}
+.center-day{margin-top:3px}
+.center-day .badge{font-size:.62rem;padding:1px 6px}
+.act-cell{display:flex;gap:4px;justify-content:center;flex-wrap:wrap}
+.btn-edit,.btn-del,.btn-view{border:none;border-radius:5px;padding:6px 9px;font-size:.72rem;font-weight:700;cursor:pointer;transition:filter .2s;min-height:30px}
+.btn-view{background:#E8D5F5;color:#5B2D8E}.btn-view:hover{filter:brightness(.9)}
+.btn-edit{background:#CCE5FF;color:#004085}.btn-edit:hover{filter:brightness(.92)}
+.btn-del{background:#F8D7DA;color:#721C24}.btn-del:hover{filter:brightness(.92)}
+.tfoot-row{background:var(--navy)!important;color:#fff;font-weight:700}
+.tfoot-row td{color:#fff;border-color:rgba(255,255,255,.15)}
+.tfoot-row td:first-child{background:var(--navy);position:sticky;left:0;z-index:1}
+
+/* BADGES */
+.badge{display:inline-block;border-radius:4px;padding:2px 7px;font-size:.7rem;font-weight:700}
+.badge-green{background:#D4EDDA;color:#155724}.badge-orange{background:#FFF3CD;color:#856404}
+.badge-red{background:#F8D7DA;color:#721C24}.badge-blue{background:#CCE5FF;color:#004085}
+.badge-gray{background:#E2E3E5;color:#383D41}
+.par-high{color:var(--danger);font-weight:700}.par-med{color:var(--orange);font-weight:700}.par-low{color:var(--green);font-weight:700}
+
+/* EMPTY STATE */
+.empty-state{padding:60px 20px;text-align:center;color:var(--muted)}
+.empty-state .icon{font-size:2.8rem;margin-bottom:12px}
+.empty-state h3{font-size:1rem;font-weight:700;color:var(--navy);margin-bottom:6px}
+.empty-state p{font-size:.84rem;line-height:1.7}
+.empty-cta{margin-top:16px;background:var(--gold);color:var(--navy);border:none;
+  border-radius:6px;padding:9px 20px;font-weight:700;font-size:.86rem;cursor:pointer;margin-right:6px}
+
+/* ══ MODAL ══ */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(10,20,40,.6);
+  z-index:1000;align-items:center;justify-content:center;padding:16px}
+.modal-overlay.open{display:flex}
+.modal{background:#fff;border-radius:12px;width:100%;max-width:900px;
+  max-height:94vh;display:flex;flex-direction:column;box-shadow:0 10px 50px rgba(0,0,0,.3);min-height:0}
+
+/* MODAL TABS */
+.modal-tabs{display:flex;background:var(--navy);border-radius:12px 12px 0 0;overflow:hidden;flex:none}
+.modal-tab{flex:1;padding:14px 10px;border:none;background:none;color:rgba(255,255,255,.6);
+  font-size:.85rem;font-weight:700;cursor:pointer;transition:all .2s;border-bottom:3px solid transparent;
+  display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;min-height:44px}
+.modal-tab span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.modal-tab.active{color:#fff;border-bottom-color:var(--gold);background:rgba(255,255,255,.08)}
+.modal-tab-close{margin-left:auto;background:none;border:none;color:rgba(255,255,255,.7);flex:none;
+  font-size:1.3rem;cursor:pointer;padding:14px 18px;line-height:1;min-width:44px;min-height:44px}
+.modal-tab-close:hover{color:#fff}
+
+.modal-body{padding:20px 24px;overflow-y:auto;flex:1;-webkit-overflow-scrolling:touch;min-height:0}
+.tab-pane{display:none}.tab-pane.active{display:block}
+.modal-footer{padding:12px max(22px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(22px,env(safe-area-inset-left));
+  border-top:1px solid var(--border);display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;flex:none}
+
+/* FORM */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 18px}
+.form-group{display:flex;flex-direction:column;gap:4px}
+.form-group label{font-size:.72rem;font-weight:700;color:var(--navy);text-transform:uppercase;letter-spacing:.04em}
+.form-group input,.form-group select{border:1px solid var(--border);border-radius:6px;
+  padding:9px 10px;font-size:16px;color:var(--text);outline:none;transition:border-color .2s;background:var(--light);min-height:40px}
+.form-group input:focus,.form-group select:focus{border-color:var(--navy);background:#fff}
+.form-group input.error{border-color:var(--danger)}
+.form-section-label{grid-column:1/-1;font-size:.7rem;font-weight:700;color:#fff;
+  background:var(--navy2);text-transform:uppercase;letter-spacing:.08em;
+  padding:7px 10px;border-radius:5px;margin-top:6px}
+
+/* ══ MONITORING REPORT preview ══ */
+.report-wrap{font-family:'Segoe UI',Arial,sans-serif;background:#fff;padding:24px 0}
+
+.report-header{text-align:center;margin-bottom:20px;padding-bottom:14px;border-bottom:3px double var(--navy)}
+.report-header .org-name{font-size:.8rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px}
+.report-header .report-title{font-size:clamp(1.15rem,4.5vw,1.6rem);font-weight:900;color:var(--navy);letter-spacing:.04em;text-transform:uppercase}
+.report-header .report-sub{font-size:.78rem;color:var(--muted);margin-top:4px}
+.report-header .report-meta{margin-top:8px;font-size:.76rem;color:var(--muted);
+  display:flex;justify-content:center;gap:20px;flex-wrap:wrap}
+.report-header .report-meta span{display:flex;align-items:center;gap:4px}
+
+/* report table */
+.report-table-wrap{overflow-x:auto;margin-bottom:18px;-webkit-overflow-scrolling:touch}
+.report-table{width:100%;border-collapse:collapse;font-size:.72rem;min-width:960px}
+.report-table thead tr.grp-row th{background:var(--navy);color:#fff;font-size:.65rem;
+  font-weight:700;text-transform:uppercase;letter-spacing:.06em;padding:5px 7px;
+  text-align:center;border:1px solid rgba(255,255,255,.2)}
+.report-table thead tr.grp-row th:first-child{text-align:left}
+.report-table thead tr.sub-row th{background:var(--navy2);color:#fff;font-size:.63rem;
+  font-weight:700;padding:5px 7px;text-align:center;border:1px solid rgba(255,255,255,.15)}
+.report-table thead tr.sub-row th:first-child{text-align:left}
+.report-table tbody tr:nth-child(even){background:#F0F6FF}
+.report-table tbody tr:hover{background:#DDF0FF}
+.report-table td{padding:6px 8px;border:1px solid #C8D8EC;text-align:center;color:var(--text)}
+.report-table td:first-child{text-align:left;font-weight:600;color:var(--navy);white-space:nowrap}
+.report-table td.peso{text-align:right}
+.report-table tfoot td{background:var(--navy);color:#fff;font-weight:700;
+  padding:7px 8px;border:1px solid rgba(255,255,255,.2);text-align:center}
+.report-table tfoot td:first-child{text-align:left}
+.report-table tfoot td.peso{text-align:right}
+/* color alerts in report */
+.r-red{color:#C0392B;font-weight:700}.r-orange{color:#C9952A;font-weight:700}.r-green{color:#1A7A5E;font-weight:700}
+
+/* summary boxes below report */
+.report-summary{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+.sum-box{border:1px solid var(--border);border-radius:6px;padding:10px 12px;background:var(--light)}
+.sum-box .sb-label{font-size:.65rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px}
+.sum-box .sb-val{font-size:1.1rem;font-weight:800;color:var(--navy)}
+.report-footer{text-align:center;font-size:.7rem;color:var(--muted);border-top:1px solid var(--border);padding-top:10px}
+
+/* BUTTONS */
+.btn-save{background:var(--navy);color:#fff;border:none;border-radius:6px;
+  padding:8px 22px;font-weight:700;font-size:.86rem;cursor:pointer;transition:filter .2s}
+.btn-save:hover{filter:brightness(1.12)}
+.btn-export-report{background:var(--teal);color:#fff;border:none;border-radius:6px;
+  padding:8px 18px;font-weight:700;font-size:.86rem;cursor:pointer;transition:filter .2s;
+  display:flex;align-items:center;gap:6px}
+.btn-export-report:hover{filter:brightness(1.1)}
+.btn-cancel{background:var(--light);color:var(--text);border:1px solid var(--border);
+  border-radius:6px;padding:8px 18px;font-weight:600;font-size:.86rem;cursor:pointer}
+.btn-cancel:hover{background:#dde}
+
+/* TOAST */
+.toast{position:fixed;bottom:max(26px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%) translateY(20px);
+  background:var(--navy);color:#fff;padding:10px 22px;border-radius:8px;max-width:calc(100vw - 32px);
+  font-size:.84rem;font-weight:600;opacity:0;transition:all .3s;z-index:2000;pointer-events:none;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.success{background:var(--green)}.toast.error{background:var(--danger)}
+
+/* CONFIRM */
+.confirm-overlay{display:none;position:fixed;inset:0;background:rgba(10,20,40,.5);z-index:1100;align-items:center;justify-content:center;padding:16px}
+.confirm-overlay.open{display:flex}
+.confirm-box{background:#fff;border-radius:10px;padding:26px;max-width:340px;width:100%;text-align:center;box-shadow:0 6px 30px rgba(0,0,0,.2)}
+.confirm-box h3{color:var(--navy);margin-bottom:8px;font-size:.98rem}
+.confirm-box p{color:var(--muted);font-size:.85rem;margin-bottom:18px;line-height:1.6;word-break:break-word}
+.confirm-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.btn-confirm-del{background:var(--danger);color:#fff;border:none;border-radius:6px;padding:9px 20px;font-weight:700;font-size:.84rem;cursor:pointer;min-height:40px}
+.btn-confirm-cancel{background:var(--light);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:9px 16px;font-weight:600;font-size:.84rem;cursor:pointer;min-height:40px}
+
+/* ══════════════ RESPONSIVE BREAKPOINTS ══════════════ */
+
+/* Tablets / small laptops */
+@media(max-width:1024px){
+  main{padding:18px 16px 44px}
+  .kpi-grid{grid-template-columns:repeat(auto-fill,minmax(135px,1fr))}
+}
+
+/* Tablets portrait / large phones */
+@media(max-width:768px){
+  header{padding:10px max(14px,env(safe-area-inset-right)) 10px max(14px,env(safe-area-inset-left))}
+  .logo h1{font-size:1rem}
+  .logo p{font-size:.66rem}
+  .header-actions{width:100%;justify-content:flex-start}
+  .hbtn{flex:1 1 auto;justify-content:center}
+  .badge-file{width:100%;order:-1;max-width:none;margin-bottom:2px}
+  main{padding:16px 12px 40px}
+  .kpi-grid{grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+  .kpi-card{padding:11px 12px}
+  .toolbar{flex-direction:column;align-items:stretch}
+  .toolbar-field{width:100%}
+  .toolbar-field label{min-width:88px}
+  .toolbar input{width:100%}
+  .toolbar select{flex:1;width:100%}
+  .add-btn{margin-left:0;width:100%}
+  .form-grid{grid-template-columns:1fr}
+  .scroll-hint{display:block}
+  .table-wrap{max-height:65vh}
+}
+
+/* Small phones */
+@media(max-width:480px){
+  .logo-icon{width:34px;height:34px;font-size:17px}
+  .logo h1{font-size:.92rem}
+  .kpi-grid{grid-template-columns:repeat(2,1fr)}
+  .kpi-value{font-size:1.15rem}
+  .section-title{font-size:.86rem}
+  .modal-overlay{padding:0}
+  .modal{max-width:100%;width:100%;height:100%;max-height:100%;border-radius:0}
+  .modal-tabs{border-radius:0;padding-top:env(safe-area-inset-top)}
+  .modal-tab{font-size:.76rem;padding:12px 4px;gap:4px}
+  .modal-tab span{max-width:11ch}
+  .modal-body{padding:16px}
+  .modal-footer{flex-direction:column-reverse}
+  .modal-footer button{width:100%}
+  .report-summary{grid-template-columns:repeat(2,1fr)}
+  .confirm-actions{flex-direction:column-reverse}
+  .confirm-actions button{width:100%}
+}
+
+/* Landscape phones: keep modal from exceeding viewport height awkwardly */
+@media(max-height:480px) and (orientation:landscape){
+  .modal{max-height:100vh}
+  .modal-body{padding:12px 20px}
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">
+    <div class="logo-icon">M</div>
+    <div>
+      <h1>Center Monitoring System</h1>
+      <p>Microfinance Portfolio Dashboard</p>
+    </div>
+  </div>
+  <div class="header-actions">
+    <span class="badge-file" id="file-name">No file loaded</span>
+    <button class="hbtn hbtn-outline" onclick="document.getElementById('file-input').click()">📂 Import Excel</button>
+    <button class="hbtn hbtn-green" onclick="exportExcel()">⬇ Export Excel</button>
+    <button class="hbtn hbtn-outline" onclick="openReportAll()">📋 Full Report</button>
+    <input type="file" id="file-input" accept=".xlsx,.xls" onchange="loadExcel(event)"/>
+  </div>
+</header>
+
+<main>
+  <!-- KPI -->
+  <div class="kpi-grid">
+    <div class="kpi-card"><div class="kpi-label">Centers</div><div class="kpi-value" id="k-centers">0</div></div>
+    <div class="kpi-card gold"><div class="kpi-label">Total Members</div><div class="kpi-value" id="k-members">0</div></div>
+    <div class="kpi-card teal"><div class="kpi-label">Clients w/ Loans</div><div class="kpi-value" id="k-loan-clients">0</div></div>
+    <div class="kpi-card green"><div class="kpi-label">Active Savers</div><div class="kpi-value" id="k-savers-active">0</div></div>
+    <div class="kpi-card orange"><div class="kpi-label">Past Due</div><div class="kpi-value" id="k-past-due">0</div></div>
+    <div class="kpi-card danger"><div class="kpi-label">BD Cases</div><div class="kpi-value" id="k-bd">0</div></div>
+    <div class="kpi-card danger"><div class="kpi-label">BD Amount</div><div class="kpi-value" id="k-bd-amt">₱0</div></div>
+    <div class="kpi-card gold"><div class="kpi-label">PAR (# Clients)</div><div class="kpi-value" id="k-par">0</div></div>
+    <div class="kpi-card"><div class="kpi-label">Loan Outstanding</div><div class="kpi-value" id="k-loan-os">₱0</div><div class="kpi-sub">Total portfolio</div></div>
+    <div class="kpi-card teal"><div class="kpi-label">Savings Outstanding</div><div class="kpi-value" id="k-sav-os">₱0</div></div>
+  </div>
+
+  <!-- TOOLBAR -->
+  <div class="toolbar">
+    <div class="toolbar-field" style="flex:1;min-width:200px">
+      <label for="search">Search:</label>
+      <input type="text" id="search" placeholder="Filter by center name…" oninput="renderTable()"/>
+    </div>
+    <div class="toolbar-field">
+      <label for="filter-day">Meeting Day:</label>
+      <select id="filter-day" onchange="renderTable()">
+        <option value="">All Days</option>
+        <option>Monday</option><option>Tuesday</option><option>Wednesday</option>
+        <option>Thursday</option><option>Friday</option><option>Saturday</option>
+      </select>
+    </div>
+    <div class="toolbar-field">
+      <label for="filter-par">PAR Risk:</label>
+      <select id="filter-par" onchange="renderTable()">
+        <option value="">All</option>
+        <option value="high">High (&gt;10)</option>
+        <option value="med">Medium (5–10)</option>
+        <option value="low">Low (&lt;5)</option>
+      </select>
+    </div>
+    <button class="add-btn" onclick="openModal()" aria-label="Add new center">＋ Add Center</button>
+  </div>
+
+  <div class="section-title">Center Detail Report <span id="row-count"></span></div>
+
+  <div class="scroll-hint" id="scroll-hint">⟵ Swipe to see all columns ⟶</div>
+  <div class="table-wrap">
+    <div class="empty-state" id="empty-state">
+      <div class="icon">📊</div>
+      <h3>No Centers Yet</h3>
+      <p>Add a center manually or import an existing Excel file to get started.</p>
+      <button class="empty-cta" onclick="openModal()">＋ Add First Center</button>
+      <button class="empty-cta" onclick="document.getElementById('file-input').click()">📂 Import Excel</button>
+    </div>
+    <table id="main-table" style="display:none">
+      <thead>
+        <tr>
+          <th class="group-hdr" rowspan="2">Center</th>
+          <th class="group-hdr" rowspan="2">Total Members</th>
+          <th class="group-hdr" colspan="3">100% Compliance</th>
+          <th class="group-hdr" colspan="2">Partially Paying</th>
+          <th class="group-hdr" rowspan="2">Past Due</th>
+          <th class="group-hdr" rowspan="2">Total Clients w/ Loans</th>
+          <th class="group-hdr" colspan="3">Savers</th>
+          <th class="group-hdr" colspan="2">Bad Debt</th>
+          <th class="group-hdr" colspan="2">PAR</th>
+          <th class="group-hdr" rowspan="2">Loan Outstanding</th>
+          <th class="group-hdr" rowspan="2">Savings Outstanding</th>
+          <th class="group-hdr" rowspan="2">Actions</th>
+        </tr>
+        <tr>
+          <th>Loans</th><th>Savings</th><th>MBA Only</th>
+          <th>Not Yet Matured</th><th>Matured No Payment</th>
+          <th>Active</th><th>Inactive</th><th>Total</th>
+          <th>Count</th><th>Amount</th>
+          <th>#</th><th>Outstanding</th>
+        </tr>
+      </thead>
+      <tbody id="table-body"></tbody>
+      <tfoot><tr class="tfoot-row" id="tfoot-row"></tr></tfoot>
+    </table>
+  </div>
+</main>
+
+<!-- ══ MODAL (Add/Edit + Report Preview) ══ -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal">
+    <!-- TAB BAR -->
+    <div class="modal-tabs">
+      <button class="modal-tab active" id="tab-form-btn" onclick="switchTab('form')" aria-label="Center details form">📝 <span id="modal-title-tab">Add Center</span></button>
+      <button class="modal-tab" id="tab-report-btn" onclick="switchTab('report')" aria-label="Monitoring report preview">📋 <span>Monitoring Report</span></button>
+      <button class="modal-tab-close" onclick="closeModal()" aria-label="Close dialog">✕</button>
+    </div>
+
+    <div class="modal-body">
+
+      <!-- ── TAB 1: FORM ── -->
+      <div class="tab-pane active" id="tab-form">
+        <div class="form-grid">
+          <div class="form-section-label" style="grid-column:1/-1">📍 Basic Information</div>
+          <div class="form-group" style="grid-column:1/-1">
+            <label>Center Name *</label>
+            <input type="text" id="f-center" placeholder="e.g. Center A – Barangay Uno"/>
+          </div>
+          <div class="form-group">
+            <label>Meeting Day *</label>
+            <select id="f-day">
+              <option value="">— Select —</option>
+              <option>Monday</option><option>Tuesday</option><option>Wednesday</option>
+              <option>Thursday</option><option>Friday</option><option>Saturday</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Total Members</label>
+            <input type="number" id="f-members" min="0" placeholder="0"/>
+          </div>
+
+          <div class="form-section-label" style="grid-column:1/-1">✅ 100% Compliance</div>
+          <div class="form-group">
+            <label>100% — Have Loans</label>
+            <input type="number" id="f-p100loans" min="0" placeholder="0"/>
+          </div>
+          <div class="form-group">
+            <label>100% — Savings / MBA Only</label>
+            <input type="number" id="f-p100savmba" min="0" placeholder="0"/>
+          </div>
+
+          <div class="form-section-label" style="grid-column:1/-1">⚠️ Partially Paying</div>
+          <div class="form-group">
+            <label>Loans Not Yet Matured</label>
+            <input type="number" id="f-pnm" min="0" placeholder="0"/>
+          </div>
+          <div class="form-group">
+            <label>Matured — No Payment</label>
+            <input type="number" id="f-pmp" min="0" placeholder="0"/>
+          </div>
+
+          <div class="form-section-label" style="grid-column:1/-1">🏦 Loan Status</div>
+          <div class="form-group">
+            <label>Past Due</label>
+            <input type="number" id="f-pastdue" min="0" placeholder="0"/>
+          </div>
+          <div class="form-group">
+            <label>Total Clients w/ Loans</label>
+            <input type="number" id="f-loanclients" min="0" placeholder="0"/>
+          </div>
+
+          <div class="form-section-label" style="grid-column:1/-1">💰 Savers</div>
+          <div class="form-group">
+            <label>Savers Active</label>
+            <input type="number" id="f-savact" min="0" placeholder="0"/>
+          </div>
+          <div class="form-group">
+            <label>Savers Inactive</label>
+            <input type="number" id="f-savinact" min="0" placeholder="0"/>
+          </div>
+          <div class="form-group">
+            <label>Total Savers <small style="font-weight:400;font-size:.7rem">(auto)</small></label>
+            <input type="number" id="f-savtotal" min="0" placeholder="0" style="background:#f0f4f8" readonly/>
+          </div>
+
+          <div class="form-section-label" style="grid-column:1/-1">🚨 Bad Debt (BD)</div>
+          <div class="form-group">
+            <label>BD Count</label>
+            <input type="number" id="f-bdcount" min="0" placeholder="0"/>
+          </div>
+          <div class="form-group">
+            <label>BD Amount (₱)</label>
+            <input type="number" id="f-bdamt" min="0" placeholder="0"/>
+          </div>
+
+          <div class="form-section-label" style="grid-column:1/-1">📉 Portfolio at Risk (PAR)</div>
+          <div class="form-group">
+            <label>PAR (# of Clients)</label>
+            <input type="number" id="f-parcount" min="0" placeholder="0"/>
+          </div>
+          <div class="form-group">
+            <label>PAR Outstanding Balance (₱)</label>
+            <input type="number" id="f-parbal" min="0" placeholder="0"/>
+          </div>
+
+          <div class="form-section-label" style="grid-column:1/-1">📊 Balances</div>
+          <div class="form-group">
+            <label>Loan Outstanding (₱)</label>
+            <input type="number" id="f-loanos" min="0" placeholder="0"/>
+          </div>
+          <div class="form-group">
+            <label>Savings Outstanding (₱)</label>
+            <input type="number" id="f-savos" min="0" placeholder="0"/>
+          </div>
+        </div>
+      </div><!-- end tab-form -->
+
+      <!-- ── TAB 2: REPORT PREVIEW ── -->
+      <div class="tab-pane" id="tab-report">
+        <div class="report-wrap" id="report-content">
+          <!-- generated by JS -->
+        </div>
+      </div>
+
+    </div><!-- modal-body -->
+
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-export-report" id="btn-export-rep" onclick="exportReportExcel()" style="display:none">⬇ Export Report Excel</button>
+      <button class="btn-save" id="btn-save-center" onclick="saveCenter()">💾 Save Center</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRM DELETE -->
+<div class="confirm-overlay" id="confirm-overlay">
+  <div class="confirm-box">
+    <h3>Delete Center?</h3>
+    <p id="confirm-msg">This action cannot be undone.</p>
+    <div class="confirm-actions">
+      <button class="btn-confirm-cancel" onclick="closeConfirm()">Cancel</button>
+      <button class="btn-confirm-del" onclick="confirmDelete()">Delete</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ── STATE ── */
+let allData   = [];
+let editIdx   = null;
+let deleteIdx = null;
+let reportData= [];  // what the current report shows
+
+/* ── UTILS ── */
+const $ = id => document.getElementById(id);
+const num = v => isNaN(+v) ? 0 : +v || 0;
+function fmt(n,d=0){
+  if(n==null||isNaN(n)) return '—';
+  return Number(n).toLocaleString('en-PH',{minimumFractionDigits:d,maximumFractionDigits:d});
+}
+function fmtP(n){ return '₱'+fmt(n,2); }
+function parCls(n){ return n>10?'par-high':n>=5?'par-med':'par-low'; }
+function rParCls(n){ return n>10?'r-red':n>=5?'r-orange':'r-green'; }
+function dayBadge(d){
+  const ok=['Monday','Tuesday','Wednesday','Thursday','Friday'];
+  return d?`<span class="badge ${ok.includes(d)?'badge-blue':'badge-gray'}">${d}</span>`:'—';
+}
+function toast(msg,type=''){
+  const t=$('toast'); t.textContent=msg; t.className='toast show'+(type?' '+type:'');
+  setTimeout(()=>t.className='toast',2400);
+}
+function nowStr(){
+  return new Date().toLocaleDateString('en-PH',{year:'numeric',month:'long',day:'numeric'});
+}
+
+/* ── TABS (modal) ── */
+function switchTab(tab){
+  document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.modal-tab').forEach(b=>b.classList.remove('active'));
+  $('tab-'+tab).classList.add('active');
+  $('tab-'+tab+'-btn').classList.add('active');
+  if(tab==='report'){
+    buildReportPreview(reportData);
+    $('btn-export-rep').style.display='flex';
+    $('btn-save-center').style.display='none';
+  } else {
+    $('btn-export-rep').style.display='none';
+    $('btn-save-center').style.display='';
+  }
+}
+
+/* ── AUTO-CALC savers total ── */
+['f-savact','f-savinact'].forEach(id=>{
+  $(id).addEventListener('input',()=>{
+    $('f-savtotal').value = num($('f-savact').value) + num($('f-savinact').value);
+  });
+});
+
+/* ── OPEN MODAL (Add/Edit) ── */
+function openModal(idx=null){
+  editIdx=idx;
+  $('modal-title-tab').textContent = idx===null ? 'Add Center' : 'Edit Center';
+  const r = idx!==null ? allData[idx] : {};
+  $('f-center').value     = r.center        ||'';
+  $('f-day').value        = r.meetingDay     ||'';
+  $('f-members').value    = r.totalMembers   ||'';
+  $('f-p100loans').value  = r.pct100Loans    ||'';
+  $('f-p100savmba').value = r.pct100Savings  ||r.pct100MBA||'';
+  $('f-pnm').value        = r.partNotMatured ||'';
+  $('f-pmp').value        = r.partMaturedNoPay||'';
+  $('f-pastdue').value    = r.pastDue        ||'';
+  $('f-loanclients').value= r.totalLoanClients||'';
+  $('f-savact').value     = r.saversActive   ||'';
+  $('f-savinact').value   = r.saversInactive ||'';
+  $('f-savtotal').value   = r.totalSavers    ||'';
+  $('f-bdcount').value    = r.bdCount        ||'';
+  $('f-bdamt').value      = r.bdAmount       ||'';
+  $('f-parcount').value   = r.parCount       ||'';
+  $('f-parbal').value     = r.parBalance     ||'';
+  $('f-loanos').value     = r.loanOs         ||'';
+  $('f-savos').value      = r.savingsOs      ||'';
+  // report data = single record for view, or all if no idx
+  reportData = idx!==null ? [allData[idx]] : allData;
+  document.querySelectorAll('.form-group input,.form-group select').forEach(el=>el.classList.remove('error'));
+  // always start on form tab
+  switchTab('form');
+  $('btn-save-center').style.display='';
+  $('modal-overlay').classList.add('open');
+  $('f-center').focus();
+}
+
+/* open report for ALL centers */
+function openReportAll(){
+  if(!allData.length){ toast('No data to report.','error'); return; }
+  reportData = allData;
+  editIdx = null;
+  $('modal-title-tab').textContent = 'All Centers';
+  $('btn-save-center').style.display='none';
+  switchTab('report');
+  $('modal-overlay').classList.add('open');
+}
+
+/* open report for single center */
+function openReport(idx){
+  reportData = [allData[idx]];
+  editIdx = idx;
+  $('modal-title-tab').textContent = 'Edit Center';
+  switchTab('report');
+  $('modal-overlay').classList.add('open');
+}
+
+function closeModal(){ $('modal-overlay').classList.remove('open'); editIdx=null; }
+
+/* ── SAVE CENTER ── */
+function saveCenter(){
+  const name=$('f-center').value.trim(), day=$('f-day').value;
+  let valid=true;
+  if(!name){$('f-center').classList.add('error');valid=false;}
+  if(!day) {$('f-day').classList.add('error');valid=false;}
+  if(!valid){toast('Please fill in required fields.','error');return;}
+  const rec={
+    center:name,meetingDay:day,
+    totalMembers:num($('f-members').value),
+    pct100Loans:num($('f-p100loans').value),pct100Savings:num($('f-p100savmba').value),pct100MBA:num($('f-p100savmba').value),
+    partNotMatured:num($('f-pnm').value),partMaturedNoPay:num($('f-pmp').value),
+    pastDue:num($('f-pastdue').value),totalLoanClients:num($('f-loanclients').value),
+    saversActive:num($('f-savact').value),saversInactive:num($('f-savinact').value),
+    totalSavers:num($('f-savtotal').value)||num($('f-savact').value)+num($('f-savinact').value),
+    bdCount:num($('f-bdcount').value),bdAmount:num($('f-bdamt').value),
+    parCount:num($('f-parcount').value),parBalance:num($('f-parbal').value),
+    loanOs:num($('f-loanos').value),savingsOs:num($('f-savos').value),
+  };
+  if(editIdx===null){allData.push(rec);toast('Center added!','success');}
+  else{allData[editIdx]=rec;toast('Center updated!','success');}
+  closeModal();renderAll();
+}
+
+/* ── DELETE ── */
+function askDelete(idx){
+  deleteIdx=idx;
+  $('confirm-msg').textContent=`Delete "${allData[idx].center}"? This cannot be undone.`;
+  $('confirm-overlay').classList.add('open');
+}
+function closeConfirm(){$('confirm-overlay').classList.remove('open');deleteIdx=null;}
+function confirmDelete(){
+  if(deleteIdx===null)return;
+  const name=allData[deleteIdx].center;
+  allData.splice(deleteIdx,1);closeConfirm();renderAll();
+  toast(`"${name}" deleted.`,'error');
+}
+
+/* ── BUILD REPORT HTML ── */
+function buildReportPreview(data){
+  if(!data||!data.length){
+    $('report-content').innerHTML='<p style="text-align:center;padding:40px;color:#888">No data for this report.</p>';
+    return;
+  }
+  const s=k=>data.reduce((a,r)=>a+(r[k]||0),0);
+
+  const rows = data.map(r=>`
+    <tr>
+      <td>${r.center||'—'}</td>
+      <td style="text-align:center">${r.meetingDay||'—'}</td>
+      <td style="text-align:center">${fmt(r.totalMembers)}</td>
+      <td style="text-align:center">${fmt(r.pct100Loans)}</td>
+      <td style="text-align:center">${fmt(r.pct100Savings)}</td>
+      <td style="text-align:center">${fmt(r.pct100MBA)}</td>
+      <td style="text-align:center">${fmt(r.partNotMatured)}</td>
+      <td style="text-align:center${r.partMaturedNoPay>0?';color:#C9952A;font-weight:700':''}">${fmt(r.partMaturedNoPay)}</td>
+      <td style="text-align:center${r.pastDue>0?';color:#C0392B;font-weight:700':''}">${fmt(r.pastDue)}</td>
+      <td style="text-align:center">${fmt(r.totalLoanClients)}</td>
+      <td style="text-align:center">${fmt(r.saversActive)}</td>
+      <td style="text-align:center">${fmt(r.saversInactive)}</td>
+      <td style="text-align:center">${fmt(r.totalSavers)}</td>
+      <td style="text-align:center${r.bdCount>0?';color:#C0392B;font-weight:700':''}">${fmt(r.bdCount)}</td>
+      <td class="peso${r.bdAmount>0?' r-red':''}">${fmtP(r.bdAmount)}</td>
+      <td class="peso ${rParCls(r.parCount)}">${fmt(r.parCount)}</td>
+      <td class="peso">${fmtP(r.parBalance)}</td>
+      <td class="peso">${fmtP(r.loanOs)}</td>
+      <td class="peso">${fmtP(r.savingsOs)}</td>
+    </tr>`).join('');
+
+  const totRow=`
+    <tr>
+      <td>GRAND TOTAL</td><td>—</td>
+      <td>${fmt(s('totalMembers'))}</td>
+      <td>${fmt(s('pct100Loans'))}</td>
+      <td>${fmt(s('pct100Savings'))}</td>
+      <td>${fmt(s('pct100MBA'))}</td>
+      <td>${fmt(s('partNotMatured'))}</td>
+      <td>${fmt(s('partMaturedNoPay'))}</td>
+      <td>${fmt(s('pastDue'))}</td>
+      <td>${fmt(s('totalLoanClients'))}</td>
+      <td>${fmt(s('saversActive'))}</td>
+      <td>${fmt(s('saversInactive'))}</td>
+      <td>${fmt(s('totalSavers'))}</td>
+      <td>${fmt(s('bdCount'))}</td>
+      <td class="peso">${fmtP(s('bdAmount'))}</td>
+      <td>${fmt(s('parCount'))}</td>
+      <td class="peso">${fmtP(s('parBalance'))}</td>
+      <td class="peso">${fmtP(s('loanOs'))}</td>
+      <td class="peso">${fmtP(s('savingsOs'))}</td>
+    </tr>`;
+
+  const summaryBoxes=[
+    ['Total Centers',data.length,''],
+    ['Total Members',fmt(s('totalMembers')),''],
+    ['Clients w/ Loans',fmt(s('totalLoanClients')),''],
+    ['Past Due',fmt(s('pastDue')),'color:#C0392B'],
+    ['BD Amount',fmtP(s('bdAmount')),'color:#C0392B'],
+    ['PAR Clients',fmt(s('parCount')),''],
+    ['Loan Outstanding',fmtP(s('loanOs')),''],
+    ['Savings Outstanding',fmtP(s('savingsOs')),''],
+  ].map(([l,v,st])=>`<div class="sum-box"><div class="sb-label">${l}</div><div class="sb-val" style="${st}">${v}</div></div>`).join('');
+
+  $('report-content').innerHTML=`
+    <div class="report-header">
+      <div class="org-name">Microfinance Organization</div>
+      <div class="report-title">📋 Monitoring Report</div>
+      <div class="report-sub">Center Performance &amp; Portfolio Summary</div>
+      <div class="report-meta">
+        <span>📅 Date: ${nowStr()}</span>
+        <span>🏢 Centers: ${data.length}</span>
+        <span>👥 Total Members: ${fmt(s('totalMembers'))}</span>
+      </div>
+    </div>
+
+    <div class="report-summary">${summaryBoxes}</div>
+
+    <div class="report-table-wrap">
+      <table class="report-table">
+        <thead>
+          <tr class="grp-row">
+            <th rowspan="2">Center Name</th>
+            <th rowspan="2">Meeting Day</th>
+            <th rowspan="2">Total Members</th>
+            <th colspan="3">100% Compliance</th>
+            <th colspan="2">Partially Paying</th>
+            <th rowspan="2">Past Due</th>
+            <th rowspan="2">Total Clients w/ Loans</th>
+            <th colspan="3">Savers</th>
+            <th colspan="2">Bad Debt (BD)</th>
+            <th colspan="2">PAR</th>
+            <th rowspan="2">Loan Outstanding</th>
+            <th rowspan="2">Savings Outstanding</th>
+          </tr>
+          <tr class="sub-row">
+            <th>Loans</th><th>Savings</th><th>MBA Only</th>
+            <th>Not Yet Matured</th><th>Matured No Payment</th>
+            <th>Active</th><th>Inactive</th><th>Total</th>
+            <th>Count</th><th>Amount</th>
+            <th># Clients</th><th>Outstanding</th>
+          </tr>
+        </thead>
+        <tbody>${rows}</tbody>
+        <tfoot>${totRow}</tfoot>
+      </table>
+    </div>
+
+    <div class="report-footer">
+      Generated by Microfinance Center Monitoring System &bull; ${nowStr()} &bull; Confidential
+    </div>`;
+}
+
+/* ── EXPORT REPORT TO EXCEL ── */
+function exportReportExcel(){
+  if(!reportData.length){toast('No report data.','error');return;}
+  const s=k=>reportData.reduce((a,r)=>a+(r[k]||0),0);
+  const wb=XLSX.utils.book_new();
+
+  // ── Sheet 1: Monitoring Report ──
+  const aoa=[];
+  // Title block
+  aoa.push(['MONITORING REPORT']);
+  aoa.push(['Microfinance Organization – Center Performance & Portfolio Summary']);
+  aoa.push([`Date: ${nowStr()}`, '', `Centers: ${reportData.length}`, '', `Total Members: ${s('totalMembers')}`]);
+  aoa.push([]);
+  // Group header row
+  aoa.push([
+    'Center Name','Meeting Day','Total Members',
+    '100% Loans','100% Savings','100% MBA Only',
+    'Partially Paying – Not Yet Matured','Partially Paying – Matured No Payment',
+    'Past Due','Total Clients w/ Loans',
+    'Savers Active','Savers Inactive','Total Savers',
+    'BD Count','BD Amount (₱)',
+    'PAR # Clients','PAR Outstanding Balance (₱)',
+    'Loan Outstanding (₱)','Savings Outstanding (₱)'
+  ]);
+  // Data rows
+  reportData.forEach(r=>{
+    aoa.push([
+      r.center,r.meetingDay,r.totalMembers,
+      r.pct100Loans,r.pct100Savings,r.pct100MBA,
+      r.partNotMatured,r.partMaturedNoPay,
+      r.pastDue,r.totalLoanClients,
+      r.saversActive,r.saversInactive,r.totalSavers,
+      r.bdCount,r.bdAmount,
+      r.parCount,r.parBalance,
+      r.loanOs,r.savingsOs
+    ]);
+  });
+  // Totals row
+  aoa.push([
+    'GRAND TOTAL','—',s('totalMembers'),
+    s('pct100Loans'),s('pct100Savings'),s('pct100MBA'),
+    s('partNotMatured'),s('partMaturedNoPay'),
+    s('pastDue'),s('totalLoanClients'),
+    s('saversActive'),s('saversInactive'),s('totalSavers'),
+    s('bdCount'),s('bdAmount'),
+    s('parCount'),s('parBalance'),
+    s('loanOs'),s('savingsOs')
+  ]);
+
+  const ws=XLSX.utils.aoa_to_sheet(aoa);
+  ws['!cols']=[28,13,14,12,12,12,24,26,10,18,12,13,12,10,16,13,22,18,18].map(w=>({wch:w}));
+  // merge title cell A1 across columns
+  ws['!merges']=[
+    {s:{r:0,c:0},e:{r:0,c:18}},
+    {s:{r:1,c:0},e:{r:1,c:18}},
+  ];
+  XLSX.utils.book_append_sheet(wb,ws,'Monitoring Report');
+
+  // ── Sheet 2: Raw Data ──
+  const headers2=[
+    'Center Name','Meeting Day','Total Members',
+    '100% (Loans)','100% (Savings)','100% (MBA Only)',
+    'Partially Paying - Not Yet Matured','Partially Paying - Matured No Payment',
+    'Past Due','Total Clients w/ Loans',
+    'Savers Active','Savers Inactive','Total Savers',
+    'BD (Count)','BD Amount',
+    'PAR (# Clients)','PAR Outstanding Balance',
+    'Loan Outstanding','Savings Outstanding'
+  ];
+  const rows2=reportData.map(r=>[
+    r.center,r.meetingDay,r.totalMembers,
+    r.pct100Loans,r.pct100Savings,r.pct100MBA,
+    r.partNotMatured,r.partMaturedNoPay,r.pastDue,r.totalLoanClients,
+    r.saversActive,r.saversInactive,r.totalSavers,
+    r.bdCount,r.bdAmount,r.parCount,r.parBalance,r.loanOs,r.savingsOs
+  ]);
+  const ws2=XLSX.utils.aoa_to_sheet([headers2,...rows2]);
+  ws2['!cols']=ws['!cols'];
+  XLSX.utils.book_append_sheet(wb,ws2,'Centers');
+
+  XLSX.writeFile(wb,`monitoring_report_${new Date().toISOString().slice(0,10)}.xlsx`);
+  toast('Monitoring report exported!','success');
+}
+
+/* ── IMPORT EXCEL ── */
+function loadExcel(event){
+  const file=event.target.files[0]; if(!file)return;
+  $('file-name').textContent=file.name;
+  const reader=new FileReader();
+  reader.onload=function(e){
+    const data=new Uint8Array(e.target.result);
+    const wb=XLSX.read(data,{type:'array'});
+    const sn=wb.SheetNames.includes('Centers')?'Centers':wb.SheetNames[0];
+    const ws=wb.Sheets[sn];
+    const rows=XLSX.utils.sheet_to_json(ws,{defval:0});
+    allData=rows.map(r=>({
+      center:r['Center Name']||'',meetingDay:r['Meeting Day']||'',
+      totalMembers:num(r['Total Members']),
+      pct100Loans:num(r['100% (Loans)']),pct100Savings:num(r['100% (Savings)']),pct100MBA:num(r['100% (MBA Only)']),
+      partNotMatured:num(r['Partially Paying - Not Yet Matured']),
+      partMaturedNoPay:num(r['Partially Paying - Matured No Payment']),
+      pastDue:num(r['Past Due']),totalLoanClients:num(r['Total Clients w/ Loans']),
+      saversActive:num(r['Savers Active']),saversInactive:num(r['Savers Inactive']),totalSavers:num(r['Total Savers']),
+      bdCount:num(r['BD (Count)']),bdAmount:num(r['BD Amount']),
+      parCount:num(r['PAR (# Clients)']!==undefined?r['PAR (# Clients)']:r['PAR (%)']),
+      parBalance:num(r['PAR Outstanding Balance']),loanOs:num(r['Loan Outstanding']),savingsOs:num(r['Savings Outstanding']),
+    }));
+    renderAll();
+    toast(`Imported ${allData.length} centers from "${file.name}"`, 'success');
+  };
+  reader.readAsArrayBuffer(file); event.target.value='';
+}
+
+/* ── EXPORT FULL DATABASE EXCEL ── */
+function exportExcel(){
+  if(!allData.length){toast('No data to export.','error');return;}
+  const headers=['Center Name','Meeting Day','Total Members',
+    '100% (Loans)','100% (Savings)','100% (MBA Only)',
+    'Partially Paying - Not Yet Matured','Partially Paying - Matured No Payment',
+    'Past Due','Total Clients w/ Loans',
+    'Savers Active','Savers Inactive','Total Savers',
+    'BD (Count)','BD Amount','PAR (# Clients)','PAR Outstanding Balance',
+    'Loan Outstanding','Savings Outstanding'];
+  const rows=allData.map(r=>[
+    r.center,r.meetingDay,r.totalMembers,
+    r.pct100Loans,r.pct100Savings,r.pct100MBA,
+    r.partNotMatured,r.partMaturedNoPay,r.pastDue,r.totalLoanClients,
+    r.saversActive,r.saversInactive,r.totalSavers,
+    r.bdCount,r.bdAmount,r.parCount,r.parBalance,r.loanOs,r.savingsOs]);
+  const ws=XLSX.utils.aoa_to_sheet([headers,...rows]);
+  ws['!cols']=[28,12,14,12,12,12,24,26,10,18,12,13,12,10,14,14,22,18,18].map(w=>({wch:w}));
+  const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,ws,'Centers');
+  XLSX.writeFile(wb,`center_monitoring_${new Date().toISOString().slice(0,10)}.xlsx`);
+  toast('Excel exported!','success');
+}
+
+/* ── RENDER ALL ── */
+function renderAll(){renderKPIs(allData);renderTable();}
+
+function renderKPIs(data){
+  const s=k=>data.reduce((a,r)=>a+(r[k]||0),0);
+  $('k-centers').textContent=data.length;
+  $('k-members').textContent=fmt(s('totalMembers'));
+  $('k-loan-clients').textContent=fmt(s('totalLoanClients'));
+  $('k-savers-active').textContent=fmt(s('saversActive'));
+  $('k-past-due').textContent=fmt(s('pastDue'));
+  $('k-bd').textContent=fmt(s('bdCount'));
+  $('k-bd-amt').textContent=fmtP(s('bdAmount'));
+  $('k-par').textContent=fmt(s('parCount'));
+  $('k-loan-os').textContent=fmtP(s('loanOs'));
+  $('k-sav-os').textContent=fmtP(s('savingsOs'));
+}
+
+function renderTable(){
+  const search=$('search').value.toLowerCase();
+  const day=$('filter-day').value;
+  const parFilt=$('filter-par').value;
+  const filtered=allData.map((r,i)=>({r,i})).filter(({r})=>{
+    if(search&&!r.center.toLowerCase().includes(search))return false;
+    if(day&&r.meetingDay!==day)return false;
+    if(parFilt==='high'&&r.parCount<=10)return false;
+    if(parFilt==='med'&&(r.parCount<5||r.parCount>10))return false;
+    if(parFilt==='low'&&r.parCount>=5)return false;
+    return true;
+  });
+  const empty=$('empty-state'),table=$('main-table');
+  if(!allData.length){empty.style.display='';table.style.display='none';$('row-count').textContent='';$('scroll-hint').style.display='none';return;}
+  empty.style.display='none';table.style.display='';
+  $('scroll-hint').style.display='';
+  $('row-count').textContent=`(${filtered.length} of ${allData.length})`;
+  $('table-body').innerHTML=filtered.map(({r,i})=>`
+    <tr>
+      <td>
+        <span class="center-name">${r.center||'—'}</span>
+        <div class="center-day">${dayBadge(r.meetingDay)}</div>
+      </td>
+      <td><strong>${fmt(r.totalMembers)}</strong></td>
+      <td>${fmt(r.pct100Loans)}</td>
+      <td>${fmt(r.pct100Savings)}</td>
+      <td>${fmt(r.pct100MBA)}</td>
+      <td>${fmt(r.partNotMatured)}</td>
+      <td>${r.partMaturedNoPay>0?`<span class="badge badge-orange">${fmt(r.partMaturedNoPay)}</span>`:'0'}</td>
+      <td>${r.pastDue>0?`<span class="badge badge-red">${fmt(r.pastDue)}</span>`:'0'}</td>
+      <td><strong>${fmt(r.totalLoanClients)}</strong></td>
+      <td>${fmt(r.saversActive)}</td>
+      <td>${fmt(r.saversInactive)}</td>
+      <td>${fmt(r.totalSavers)}</td>
+      <td>${r.bdCount>0?`<span class="badge badge-red">${r.bdCount}</span>`:'0'}</td>
+      <td>${r.bdAmount>0?`<span class="badge badge-red">${fmtP(r.bdAmount)}</span>`:'₱0'}</td>
+      <td class="${parCls(r.parCount)}">${fmt(r.parCount)}</td>
+      <td>${fmtP(r.parBalance)}</td>
+      <td>${fmtP(r.loanOs)}</td>
+      <td>${fmtP(r.savingsOs)}</td>
+      <td><div class="act-cell">
+        <button class="btn-view" onclick="openReport(${i})">📋 Report</button>
+        <button class="btn-edit" onclick="openModal(${i})">✏ Edit</button>
+        <button class="btn-del"  onclick="askDelete(${i})">🗑 Del</button>
+      </div></td>
+    </tr>`).join('');
+
+  const s=k=>filtered.reduce((a,{r})=>a+(r[k]||0),0);
+  $('tfoot-row').innerHTML=`
+    <td>TOTAL (${filtered.length})</td>
+    <td>${fmt(s('totalMembers'))}</td>
+    <td>${fmt(s('pct100Loans'))}</td><td>${fmt(s('pct100Savings'))}</td><td>${fmt(s('pct100MBA'))}</td>
+    <td>${fmt(s('partNotMatured'))}</td><td>${fmt(s('partMaturedNoPay'))}</td>
+    <td>${fmt(s('pastDue'))}</td><td>${fmt(s('totalLoanClients'))}</td>
+    <td>${fmt(s('saversActive'))}</td><td>${fmt(s('saversInactive'))}</td><td>${fmt(s('totalSavers'))}</td>
+    <td>${fmt(s('bdCount'))}</td><td>${fmtP(s('bdAmount'))}</td>
+    <td>${fmt(s('parCount'))}</td><td>${fmtP(s('parBalance'))}</td>
+    <td>${fmtP(s('loanOs'))}</td><td>${fmtP(s('savingsOs'))}</td>
+    <td>—</td>`;
+}
+
+$('modal-overlay').addEventListener('click',e=>{if(e.target===$('modal-overlay'))closeModal();});
+$('confirm-overlay').addEventListener('click',e=>{if(e.target===$('confirm-overlay'))closeConfirm();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal();closeConfirm();}});
+</script>
+</body>
+</html>
